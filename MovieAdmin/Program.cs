@@ -1,7 +1,9 @@
+using System.Security.Claims;
 using Auth0.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using MovieAdmin.Models;
 using MovieAdmin.Services;
 var builder = WebApplication.CreateBuilder(args);
 var connectionString = builder.Configuration.GetConnectionString("MovieAdminContext") ?? throw new InvalidOperationException("Connection string 'MovieAdminContext' not found.");
@@ -19,6 +21,35 @@ builder.Services.AddAuth0WebAppAuthentication(options =>
     options.Domain = builder.Configuration["Auth0:Domain"];
     options.ClientId = builder.Configuration["Auth0:ClientId"];
     options.ClientSecret = builder.Configuration["Auth0:ClientSecret"];
+    options.Scope = "openid profile email";
+
+    // Add or update the user's record in UserSnapshot on every login
+    options.OpenIdConnectEvents = new OpenIdConnectEvents
+    {
+        OnTokenValidated = async context =>
+        {
+            var email = context.Principal?.FindFirst("email")?.Value
+                        ?? context.Principal?.FindFirst(ClaimTypes.Email)?.Value;
+            var name = context.Principal?.FindFirst("name")?.Value
+                       ?? context.Principal?.FindFirst(ClaimTypes.Name)?.Value;
+
+            if (string.IsNullOrEmpty(email)) return;
+
+            var db = context.HttpContext.RequestServices.GetRequiredService<MovieAdminContext>();
+            var snapshot = await db.UserSnapshot.FirstOrDefaultAsync(u => u.Email == email);
+
+            if (snapshot == null)
+            {
+                db.UserSnapshot.Add(new UserSnapshot { Name = name ?? email, Email = email });
+            }
+            else
+            {
+                snapshot.Name = name ?? email;
+            }
+
+            await db.SaveChangesAsync();
+        }
+    };
 });
 
 builder.Services.Configure<OpenIdConnectOptions>(Auth0Constants.AuthenticationScheme, options =>
