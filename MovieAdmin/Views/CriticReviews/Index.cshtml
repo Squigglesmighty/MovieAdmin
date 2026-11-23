@@ -1,0 +1,46 @@
+@using System.Security.Claims
+@model IEnumerable<MovieAdmin.Models.CriticReview>
+
+@{
+    ViewData["Title"] = "Critic Reviews";
+    var userId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub");
+}
+
+<h1>Critic Reviews</h1>
+
+<p>
+    <a asp-action="Create">Write a Review</a>
+</p>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>@Html.DisplayNameFor(model => model.Movie)</th>
+            <th>Critic</th>
+            <th>@Html.DisplayNameFor(model => model.Rating)</th>
+            <th>@Html.DisplayNameFor(model => model.Description)</th>
+            <th>@Html.DisplayNameFor(model => model.IsPublished)</th>
+            <th>@Html.DisplayNameFor(model => model.CreatedDate)</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model) {
+        <tr>
+            <td>@item.Movie.Title</td>
+            <td>@item.Creator.Name</td>
+            <td>@item.Rating / 5</td>
+            <td>@item.Description</td>
+            <td>@(item.IsPublished ? "Yes" : "No")</td>
+            <td>@item.CreatedDate.ToString("dd/MM/yyyy")</td>
+            <td>
+                @if (User.IsInRole("Administrator") || item.CreatedBy == userId)
+                {
+                    <a asp-action="Edit" asp-route-id="@item.Id">Edit</a> <span>|</span>
+                    <a asp-action="Delete" asp-route-id="@item.Id">Delete</a>
+                }
+            </td>
+        </tr>
+}
+    </tbody>
+</table>

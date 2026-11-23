@@ -7,4 +7,5 @@ public class MovieAdminContext(DbContextOptions<MovieAdminContext> options) : Db
     public DbSet<MovieAdmin.Models.Genre> Genre { get; set; } = default!;
     public DbSet<MovieAdmin.Models.AudienceRating> AudienceRating { get; set; } = default!;
     public DbSet<UserSnapshot> UserSnapshot { get; set; } = default!;
+    public DbSet<MovieAdmin.Models.CriticReview> CriticReview { get; set; } = default!;
 }

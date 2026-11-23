@@ -22,6 +22,10 @@ namespace MovieAdmin.Models
         [ValidateNever]
         public AudienceRating AudienceRating { get; set; } = null!;
 
+        // navigation property
+        [ValidateNever]
+        public List<CriticReview> CriticReviews { get; set; } = new List<CriticReview>();
+
 
 
         [Display(Name ="Title")]

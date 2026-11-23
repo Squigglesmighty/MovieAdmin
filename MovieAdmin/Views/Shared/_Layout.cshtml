@@ -35,6 +35,9 @@
                         <li class="nav-item">
                             <a class="nav-link" asp-area="" asp-controller="AudienceRatings" asp-action="Index">Audience Ratings</a>
                         </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="" asp-controller="CriticReviews" asp-action="Index">Reviews</a>
+                        </li>
                     </ul>
                     <ul class="navbar-nav">
                         @if (User.Identity != null && User.Identity.IsAuthenticated)

@@ -3,7 +3,6 @@ using Auth0.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
-using MovieAdmin.Models;
 using MovieAdmin.Services;
 var builder = WebApplication.CreateBuilder(args);
 var connectionString = builder.Configuration.GetConnectionString("MovieAdminContext") ?? throw new InvalidOperationException("Connection string 'MovieAdminContext' not found.");
@@ -15,6 +14,9 @@ builder.Services.AddControllersWithViews();
 
 builder.Services.AddScoped<IAzureStorageService, AzureStorageService>();
 
+// Register new service
+builder.Services.AddScoped<IUserSnapshotService, UserSnapshotService>();
+
 //Start Auth0 Setup
 builder.Services.AddAuth0WebAppAuthentication(options =>
 {
@@ -22,32 +24,24 @@ builder.Services.AddAuth0WebAppAuthentication(options =>
     options.ClientId = builder.Configuration["Auth0:ClientId"];
     options.ClientSecret = builder.Configuration["Auth0:ClientSecret"];
     options.Scope = "openid profile email";
-
-    // Add or update the user's record in UserSnapshot on every login
     options.OpenIdConnectEvents = new OpenIdConnectEvents
     {
         OnTokenValidated = async context =>
         {
-            var email = context.Principal?.FindFirst("email")?.Value
-                        ?? context.Principal?.FindFirst(ClaimTypes.Email)?.Value;
-            var name = context.Principal?.FindFirst("name")?.Value
-                       ?? context.Principal?.FindFirst(ClaimTypes.Name)?.Value;
+            var principal = context.Principal!;
+            var userId = principal.FindFirst(ClaimTypes.NameIdentifier)?.Value
+                         ?? principal.FindFirst("sub")?.Value;
+            var email = principal.FindFirst(ClaimTypes.Email)?.Value
+                        ?? principal.FindFirst("email")?.Value;
+            var name = principal.Identity?.Name
+                       ?? principal.FindFirst("name")?.Value;
 
-            if (string.IsNullOrEmpty(email)) return;
+            if (string.IsNullOrEmpty(userId))
+                return;
 
-            var db = context.HttpContext.RequestServices.GetRequiredService<MovieAdminContext>();
-            var snapshot = await db.UserSnapshot.FirstOrDefaultAsync(u => u.Email == email);
-
-            if (snapshot == null)
-            {
-                db.UserSnapshot.Add(new UserSnapshot { Name = name ?? email, Email = email });
-            }
-            else
-            {
-                snapshot.Name = name ?? email;
-            }
-
-            await db.SaveChangesAsync();
+            var syncService = context.HttpContext.RequestServices
+                .GetRequiredService<IUserSnapshotService>();
+            await syncService.AddUserAsync(userId, email ?? string.Empty, name ?? string.Empty);
         }
     };
 });
