@@ -1,8 +1,40 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Dashboard";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome to my Movies Administration Web App!</h1>
-    <p>Learning all I can about web app deveopment using C#</p>
-</div>
+@if (User.IsInRole("Administrator") || User.IsInRole("Critic"))
+{
+    <div class="page-header">
+        <h1>Welcome back, @User.Identity?.Name</h1>
+        @if (User.IsInRole("Administrator"))
+        {
+            <a class="btn btn-primary" asp-controller="Movies" asp-action="Create">Add a movie</a>
+        }
+        else
+        {
+            <a class="btn btn-primary" asp-controller="CriticReviews" asp-action="Create">Write a review</a>
+        }
+    </div>
+
+    <div class="row row-cols-2 row-cols-lg-4 g-3">
+        <div class="col"><a class="panel stat" asp-controller="Movies" asp-action="Index"><strong>@ViewData["Movies"]</strong>Movies</a></div>
+        <div class="col"><a class="panel stat" asp-controller="CriticReviews" asp-action="Index"><strong>@ViewData["Reviews"]</strong>Reviews</a></div>
+        <div class="col"><a class="panel stat" asp-controller="CriticReviews" asp-action="Index"><strong>@ViewData["Drafts"]</strong>Unpublished</a></div>
+        <div class="col"><a class="panel stat" asp-controller="Genres" asp-action="Index"><strong>@ViewData["Genres"]</strong>Genres</a></div>
+    </div>
+}
+else
+{
+    <div class="panel text-center py-5">
+        <h1>ReelTalk Admin</h1>
+        <p>Manage movies and critic reviews.</p>
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <p class="mb-0">Your account doesn't have a role yet. Ask an administrator for access.</p>
+        }
+        else
+        {
+            <a class="btn btn-primary" asp-controller="Account" asp-action="Login">Log in</a>
+        }
+    </div>
+}

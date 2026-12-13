@@ -28,6 +28,12 @@ namespace MovieAdmin.Controllers
             await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
         }
 
+        // shown when someone opens a page their role doesn't allow
+        public IActionResult AccessDenied()
+        {
+            return View();
+        }
+
         [Authorize]
         public IActionResult Profile()
         {

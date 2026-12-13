@@ -1,25 +1,30 @@
-﻿@{
+﻿@using System.Security.Claims
+@{
     ViewData["Title"] = "User Profile";
-
-    //@User: The logged in user when app is running
 }
 
-<div class="row">
-    <div class="col-md-12">
-        <h2>@ViewData["Title"]</h2>
-        <div class="row">
-            <div class="col-md-2">
-                <img src="@User.FindFirst(c => c.Type == "picture")?.Value" alt="User's profile picture" class="img-fluid rounded-circle" />
-            </div>
-            <div class="col-md-10">
-                <h3>@User.Identity.Name</h3>
-                <p><strong>Email:</strong> @User.FindFirst(c => c.Type == System.Security.Claims.ClaimTypes.Email)?.Value</p>
-                <p><strong>Email Verified:</strong> @User.FindFirst(c => c.Type == "email_verified")?.Value</p>
-                <p><strong>User ID:</strong> @User.FindFirst(c => c.Type == System.Security.Claims.ClaimTypes.NameIdentifier)?.Value</p>
-            </div>
-        </div>
-        
-        <h4 class="mt-4">User Claims</h4>
+<h1>@ViewData["Title"]</h1>
+
+<div class="panel d-flex flex-wrap align-items-center gap-4 mb-4">
+    <img src="@User.FindFirst("picture")?.Value" alt="Profile picture" class="rounded-circle" width="96" height="96" />
+    <div>
+        <h2 class="h4 mb-1">@User.Identity?.Name</h2>
+        <p class="mb-1">@User.FindFirst(ClaimTypes.Email)?.Value</p>
+        <p class="mb-2 text-body-secondary">Email verified: @User.FindFirst("email_verified")?.Value</p>
+        @if (User.IsInRole("Administrator"))
+        {
+            <span class="badge-pill">Administrator</span>
+        }
+        @if (User.IsInRole("Critic"))
+        {
+            <span class="badge-pill">Critic</span>
+        }
+    </div>
+</div>
+
+<details>
+    <summary class="mb-3">User claims</summary>
+    <div class="table-card">
         <table class="table">
             <thead>
                 <tr>
@@ -31,11 +36,11 @@
                 @foreach (var claim in User.Claims)
                 {
                     <tr>
-                        <td>@claim.Type</td>
-                        <td>@claim.Value</td>
+                        <td class="text-break">@claim.Type</td>
+                        <td class="text-break">@claim.Value</td>
                     </tr>
                 }
             </tbody>
         </table>
     </div>
-</div>
+</details>

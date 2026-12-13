@@ -40,7 +40,8 @@ namespace MovieAdmin.Models
         [Required]
         public int Runtime { get; set; }
 
-        [DisplayFormat(ApplyFormatInEditMode = true, DataFormatString = "{0:dd/MM/yyyy}")]
+        [DataType(DataType.Date)]
+        [DisplayFormat(DataFormatString = "{0:dd/MM/yyyy}")]
         [Display(Name = "Released")]
         [Required]
         public DateTime ReleaseDate { get; set; }

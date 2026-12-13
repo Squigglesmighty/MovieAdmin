@@ -1,4 +1,4 @@
-@model MovieAdmin.Models.Movie
+﻿@model MovieAdmin.Models.Movie
 
 @{
     ViewData["Title"] = "Create";
@@ -21,7 +21,7 @@
 
             <div class="form-group">
                 <label asp-for="Synopsis" class="control-label"></label>
-                <input asp-for="Synopsis" class="form-control" />
+                <textarea asp-for="Synopsis" rows="4" class="form-control"></textarea>
                 <span asp-validation-for="Synopsis" class="text-danger"></span>
             </div>
 

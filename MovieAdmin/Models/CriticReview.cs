@@ -17,11 +17,11 @@ namespace MovieAdmin.Models
         public Movie Movie { get; set; } = null!;
 
         [Required]
-        [MaxLength(2000)]
+        [MaxLength(1000)]
         [Display(Name = "Review")]
         public string Description { get; set; } = string.Empty;
 
-        [Range(1, 5)]
+        [Range(0, 5)]
         public int Rating { get; set; }
 
         [Display(Name = "Published")]

@@ -1,19 +1,19 @@
-@model IEnumerable<MovieAdmin.Models.AudienceRating>
+﻿@model IEnumerable<MovieAdmin.Models.AudienceRating>
 
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Audience Ratings";
 }
 
-<h1>Index</h1>
+<div class="page-header">
+    <h1>Audience Ratings</h1>
+    @if (User.IsInRole("Administrator"))
+    {
+        <a class="btn btn-primary" asp-action="Create">Add a rating</a>
+    }
+</div>
 
-@if (User.IsInRole("Administrator"))
-{
-    <p>
-        <a asp-action="Create">Create New</a>
-    </p>            
-}
-
-<table class="table">
+<div class="table-card">
+<table class="table table-hover">
     <thead>
         <tr>
             <th>
@@ -28,7 +28,7 @@
             <td>
                 @Html.DisplayFor(model => item.Title)
             </td>
-                <td>
+                <td class="actions">
                     @if (User.IsInRole("Administrator"))
                     {
                         <a asp-action="Edit" asp-route-id="@item.Id">Edit</a> <span>|</span>
@@ -43,3 +43,4 @@
 }
     </tbody>
 </table>
+</div>

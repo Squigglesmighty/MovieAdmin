@@ -47,6 +47,10 @@ public class MoviesController : Controller
             return NotFound();
         }
 
+        // total published reviews for this movie
+        ViewData["PublishedReviewCount"] = await _context.CriticReview
+            .CountAsync(r => r.MovieId == movie.Id && r.IsPublished);
+
         return View(movie);
     }
 

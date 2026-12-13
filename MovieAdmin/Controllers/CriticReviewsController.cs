@@ -26,6 +26,7 @@ public class CriticReviewsController : Controller
     }
 
     // GET: CriticReviews/Create
+    [Authorize(Roles = "Critic")]
     public IActionResult Create()
     {
         ViewData["MovieId"] = new SelectList(_context.Movie.OrderBy(m => m.Title), "Id", "Title");
@@ -35,6 +36,7 @@ public class CriticReviewsController : Controller
     // POST: CriticReviews/Create
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = "Critic")]
     public async Task<IActionResult> Create([Bind("MovieId,Description,Rating,IsPublished")] CriticReview criticReview)
     {
         if (ModelState.IsValid)

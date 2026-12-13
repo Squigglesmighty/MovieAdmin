@@ -1,6 +1,25 @@
 ﻿@{
     ViewData["Title"] = "Privacy Policy";
 }
-<h1>@ViewData["Title"]</h1>
 
-<p>Use this page to detail your site's privacy policy.</p>
+<article class="panel policy">
+    <h1>@ViewData["Title"]</h1>
+    <p class="text-body-secondary">Last updated December 13, 2026</p>
+    <p>ReelTalk is a school project made up of this admin site and a public movie review site. This policy explains what information they handle.</p>
+
+    <h2>What we collect</h2>
+    <p>Administrators and critics sign in through Auth0. When they do, ReelTalk saves their Auth0 user ID, name and email address. We also keep the reviews they write, with the date and rating. ReelTalk does not receive or store passwords.</p>
+    <p>Visitors to the public site do not need an account, and ReelTalk does not ask them for personal information.</p>
+
+    <h2>How we use it</h2>
+    <p>The information is used to sign people in, control what each role can do and credit reviews to their authors. A published review appears on the public site with the critic's name. The public site does not show email addresses as a separate field.</p>
+
+    <h2>Cookies</h2>
+    <p>This admin site uses cookies to keep you signed in and to protect its forms. It does not use advertising or analytics cookies.</p>
+
+    <h2>Who else handles it</h2>
+    <p>Auth0 handles sign-in under its own privacy policy. Movie posters are kept in Azure Storage. We do not sell personal information.</p>
+
+    <h2>Your choices</h2>
+    <p>To see, correct or delete your information, contact your ReelTalk administrator.</p>
+</article>
